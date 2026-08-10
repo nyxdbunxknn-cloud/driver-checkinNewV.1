@@ -10,7 +10,7 @@
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto; }
     .form-group { text-align: left; margin-bottom: 12px; }
     label { font-weight: bold; display: block; margin-bottom: 5px; color: #333; }
-    input[type="text"] { width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; background: #fff; box-sizing: border-box; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; background: #fff; box-sizing: border-box; }
     button { width: 100%; padding: 14px; margin: 8px 0; font-size: 16px; font-weight: bold; color: white; border: none; border-radius: 8px; cursor: pointer; transition: opacity 0.2s; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-1 { background-color: #28a745; }
@@ -35,7 +35,7 @@
     
     <div class="form-group">
       <label for="driver-name">👤 ชื่อ / รหัส พขร.:</label>
-      <input type="text" id="driver-name" placeholder="พิมพ์ชื่อ พขร.">
+      <input type="text" id="driver-name" placeholder="พิมพ์ชื่อพขร.">
     </div>
 
     <div class="form-group">
@@ -50,7 +50,12 @@
 
     <div class="form-group">
       <label for="cargo-type">📦 ประเภทสินค้า:</label>
-      <input type="text" id="cargo-type" placeholder="พิมพ์ประเภทสินค้า เช่น เมทานอล,3040">
+      <input type="text" id="cargo-type" placeholder="พิมพ์ประเภทสินค้า เช่น เมทานอล,3040,DINP">
+    </div>
+
+    <div class="form-group">
+      <label for="mileage">📟 เลขไมล์ (กม.):</label>
+      <input type="number" id="mileage" placeholder="พิมพ์เลขไมล์ปัจจุบัน เช่น 123456" inputmode="numeric">
     </div>
 
     <label style="text-align: left; margin-top: 15px;">📍 เลือกสถานะที่ต้องการเช็คอิน:</label>
@@ -63,8 +68,8 @@
   </div>
 
   <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbwSoKKGTiKVzVvlgWb5YvVWVh_w33MEocoKP_yrpsfhj3ghSK10VvqJcUDbuPV9oPt4/exec";
-    const MY_LIFF_ID = "2011048058-RdbxKeTM";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbx-aKQinVupijwsDnrgiWVAcGTZUNpWvNk7M8G-K3Sg7CI6lLDnslpC968xv02G3ZWU/exec";
+    const MY_LIFF_ID = "วาง_LIFF_ID_จาก_STEP_3_ตรงนี้";
 
     async function main() {
       await liff.init({ liffId: MY_LIFF_ID });
@@ -85,6 +90,7 @@
       const selectedHead = document.getElementById('head-plate').value.trim();
       const selectedTail = document.getElementById('tail-plate').value.trim();
       const cargoType = document.getElementById('cargo-type').value.trim();
+      const mileage = document.getElementById('mileage').value.trim();
       
       if (!driverName) {
         alert("กรุณากรอกชื่อ/รหัส พขร. ก่อนกดเช็คอินครับ!");
@@ -118,6 +124,7 @@
           headPlate: selectedHead,
           tailPlate: selectedTail,
           cargoType: cargoType,
+          mileage: mileage,
           status: status,
           latitude: position.coords.latitude,
           longitude: position.coords.longitude
@@ -131,7 +138,7 @@
             body: JSON.stringify(payload)
           });
 
-          alert("บันทึกสถานะ [" + status + "]\nพขร.: " + driverName + "\nเรียบร้อยแล้ว!");
+          alert("บันทึกสถานะ [" + status + "]\nพขร.: " + driverName + "\nเลขไมล์: " + (mileage || "-") + "\nเรียบร้อยแล้ว!");
           liff.closeWindow();
         } catch (err) {
           alert("เกิดข้อผิดพลาดในการส่งข้อมูล");
